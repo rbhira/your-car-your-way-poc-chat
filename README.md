@@ -102,4 +102,4 @@ Les tests JUnit se trouvent dans `backend/src/test/java`. Ils s'exécutent avec 
 
 Ce dépôt est une PoC et non un produit final. Les jetons de démonstration permettent d'identifier deux rôles fictifs, mais ne remplacent pas une véritable connexion utilisateur. Une seule conversation est créée et le système ne gère pas les pièces jointes, les notifications, la disponibilité des conseillers ou la conservation légale de données personnelles.
 
-Le code est prévu pour être déposé dans un dépôt GitHub **distinct** de celui de notre future application complète. Il n'est pas encore publié sur GitHub par la seule création de cette archive.
+Le code de cette preuve de concept est publié dans le [dépôt GitHub officiel du PoC tchat](https://github.com/rbhira/your-car-your-way-poc-chat), distinct du projet personnel de développement complet. Ce dépôt partage le code source, mais la PoC reste destinée à une exécution locale et ne doit pas être exposée en tant qu'application publique sans une sécurisation supplémentaire.

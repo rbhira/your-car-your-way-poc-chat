@@ -30,6 +30,58 @@ Les mots de passe et jetons choisis pour la démonstration sont enregistrés dan
 
 Depuis CMD dans le dossier contenant `docker-compose.yml` :
 
+## Vérifications complémentaires du 8 décembre 2026
+
+Les tests suivants ont été effectués manuellement sur un poste Windows avec Docker Desktop. Les trois services de la PoC étaient démarrés : Angular (web), Spring Boot (api) et PostgreSQL 17 (db). Le conteneur PostgreSQL indiquait un état healthy.
+
+### T03 — Réponse du conseiller
+
+Résultat : réussi.
+
+Le conseiller a envoyé un message depuis une session Chrome distincte. Le client l'a reçu sans actualiser sa page. Après actualisation et reconnexion, le message était toujours présent dans l'historique.
+
+### T06 — Requête REST sans jeton
+
+Résultat : réussi pour le scénario testé.
+
+Requête exécutée :
+
+`curl.exe -i http://localhost:8080/api/conversations/1/messages`
+
+Réponse observée : HTTP 403, avec le message « Jeton absent. ».
+
+### T07 — Accès à une autre conversation
+
+Résultat : refus confirmé pour le scénario testé.
+
+Avec le jeton valide du client :
+- Conversation 1 : HTTP 200.
+- Conversation 2 : HTTP 403.
+
+La PoC ne contient qu'une conversation de démonstration, identifiée par 1. Ce test ne démontre donc pas encore l'isolation entre plusieurs conversations existantes appartenant à des utilisateurs différents.
+
+### T08 — Messages vides et limite de longueur
+
+Résultat : protections de l'interface et de PostgreSQL vérifiées.
+
+L'interface Angular a empêché l'envoi d'un message vide et d'un message contenant uniquement trois espaces.
+
+Un texte de 1 001 lettres A a ensuite été collé dans le champ de saisie. Les messages ont été envoyés, mais la consultation de PostgreSQL a montré que les messages d'identifiants 3, 4, 5 et 6 contenaient exactement 1 000 caractères, et non 1 001.
+
+Une insertion SQL directe de 1 001 caractères dans chat_message a été refusée par PostgreSQL avec l'erreur :
+
+`ERROR: value too long for type character varying(1000)`
+
+Le refus provient ici de la limite VARCHAR(1000). Le test ne démontre pas à lui seul le comportement de la contrainte CHECK.
+
+Les contrôles directs du backend Spring Boot en contournant Angular n'ont pas été réalisés. La validation de T08 reste donc partielle.
+
+### Conclusion
+
+Ces vérifications complètent les essais précédents. Elles apportent des preuves supplémentaires du fonctionnement du tchat, du contrôle d'accès REST et des limites de taille des messages.
+
+Elles ne constituent pas un audit complet de sécurité ni un test de charge. La PoC reste destinée à une démonstration locale et n'est pas considérée comme prête pour la production.
+
 ```bat
 docker compose exec -T db psql -U ycyw_poc -d ycyw_poc -c "SELECT id, sender, content, created_at FROM chat_message ORDER BY id DESC LIMIT 10;"
 ```

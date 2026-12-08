@@ -70,9 +70,20 @@ Les résultats de la démonstration locale du 2 novembre 2026 sont consignés ci
 
 Le porteur du projet a testé l’interface dans Chrome, en utilisant Docker Desktop sur son poste Windows. Les connexions client et conseiller ont réussi. La connexion par la touche Entrée a fonctionné après correction. Les messages ont été échangés en temps réel. Après actualisation, reconnexion et réouverture de la conversation, l’historique a réapparu. Les deux combinaisons inversées de profil et de jeton ont été refusées avec un message explicite. Enfin, une commande `psql` exécutée via `docker compose exec` a retrouvé dans la table `chat_message` le message envoyé par le client.
 
-**Périmètre de validation :** T01 et T02 sont observés ; T04 et T09 sont observés. La réponse émise depuis le conseiller (T03), la requête REST sans jeton (T06), l'accès à une conversation non autorisée (T07) et les limites de taille ou messages vides (T08) ne disposent pas ici d’une preuve d’exécution consignée. Pour T05, le refus des jetons inversés est observé, mais ce constat ne remplace pas tous les tests possibles avec des jetons inconnus.
+**Périmètre de validation :** les tests T01, T02, T04 et T09 ont été observés. Pour T05, les combinaisons inversées de profil et de jeton ont été refusées, mais tous les cas de jetons inconnus n'ont pas été testés.
 
-L’existence de ces résultats ne prouve ni une résistance aux attaques ni une performance adaptée à une mise en production. Les jetons sont destinés à la démonstration locale uniquement. Ne pas mettre cette PoC telle quelle sur un serveur public.
+### Vérifications complémentaires du 8 décembre 2026
+
+Les tests suivants ont été réalisés sur le poste Windows avec les trois conteneurs Docker de la PoC.
+
+- **T03 — Réponse du conseiller : réussi.** Le client reçoit la réponse sans actualisation. Le message réapparaît après reconnexion.
+- **T06 — Accès REST sans jeton : réussi.** Une requête GET vers `/api/conversations/1/messages`, sans jeton, renvoie HTTP 403 avec le message « Jeton absent. ».
+- **T07 — Conversation 2 : refus confirmé.** Le jeton client permet d'obtenir HTTP 200 pour la conversation 1 et HTTP 403 pour la conversation 2. Comme cette deuxième conversation n'existe pas dans la PoC, ce résultat ne démontre pas l'isolation entre plusieurs conversations réelles.
+- **T08 — Contrôles partiellement validés.** L'interface bloque les messages vides et constitués de trois espaces. Les messages de test enregistrés dans PostgreSQL contiennent exactement 1 000 caractères. Une insertion SQL directe de 1 001 caractères est refusée par PostgreSQL avec l'erreur `value too long for type character varying(1000)`.
+
+Ces vérifications ne remplacent pas des tests directs du backend pour tous les messages invalides, ni un audit de sécurité ou un test de charge.
+
+Les manipulations et résultats détaillés figurent dans `docs/ETAT_DES_VERIFICATIONS.md`.
 
 ## 6. Architecture et données
 
